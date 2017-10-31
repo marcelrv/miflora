@@ -27,7 +27,8 @@ for address, name in list(devices.items()):
 		requester = GATTRequester(address, True)
 		#Read battery and firmware version attribute
 		data=requester.read_by_handle(0x0038)[0]
-		battery, firmware = unpack('<xB5s',data)
+		battery, firmware = unpack('<B6s',data)
+		firmware = firmware.replace('\'', '')
 		msgs.append({'topic': topic + 'battery', 'payload':battery})
 		msgs.append({'topic': topic + 'firmware', 'payload':firmware})
 		#Enable real-time data reading

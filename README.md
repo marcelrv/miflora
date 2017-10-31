@@ -14,7 +14,12 @@ pip install gattlib
 ```
 
 this requires Bluez 5.37 or higher to be installed as well. 
-Gattlib requires libbluetooth-dev and libboost-python-dev to be available as well.
+Gattlib dependencies:
+```
+sudo apt-get install libboost-python-dev
+sudo apt-get install libboost-thread-dev
+sudo apt-get install libglib2.0-dev
+```
 
 To run this as non-root run the following
 ```
