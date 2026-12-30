@@ -21,10 +21,14 @@ pip3 install paho-mqtt gattlib
 
 this requires Bluez 5.37 or higher to be installed as well.
 
-To run this as non-root run the following
+To run this as non-root, give a private copy of Python the Bluetooth capability. Do not set it on the system Python, as every script run with it would get the capability too.
 ```
-sudo setcap cap_net_raw+eip $(eval readlink -f `which python3`)
+sudo apt-get install python3-venv libcap2-bin
+python3 -m venv --copies --system-site-packages ~/miflora-venv
+chmod 700 ~/miflora-venv
+sudo setcap cap_net_raw+eip ~/miflora-venv/bin/python3
 ```
+Then run the script with `~/miflora-venv/bin/python3`. If you installed with pip, run `~/miflora-venv/bin/pip install paho-mqtt gattlib` first.
 
 to run this in an automated way every 30 min add to the crontab the script:
 ```
@@ -32,7 +36,7 @@ $ crontab -e
 ```
 add the line:
 ```
-*/30 * * * * /usr/bin/python3 /home/ubuntu/miflower.py >/dev/null 2>&1
+*/30 * * * * /home/ubuntu/miflora-venv/bin/python3 /home/ubuntu/miflower.py >/dev/null 2>&1
 ```
 (replace the last part with your file name & path)
 
