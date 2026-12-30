@@ -6,24 +6,24 @@ It will scan for all Xiaomi miflora devices and publish the values to the MQTT s
 
 Paho (mqtt) and gatt libraries are required.
 
-to install :
+The script runs on Python 3 and Python 2.7.
+
+to install on a current Debian, Ubuntu or Raspberry Pi OS :
 ```
-sudo apt-get install python-pip
-pip install paho-mqtt
-pip install gattlib
+sudo apt-get install python3-paho-mqtt python3-gattlib
 ```
 
-this requires Bluez 5.37 or higher to be installed as well. 
-Gattlib dependencies:
+or, to build gattlib with pip:
 ```
-sudo apt-get install libboost-python-dev
-sudo apt-get install libboost-thread-dev
-sudo apt-get install libglib2.0-dev
+sudo apt-get install python3-pip python3-dev pkg-config libbluetooth-dev libglib2.0-dev libboost-python-dev libboost-thread-dev
+pip3 install paho-mqtt gattlib
 ```
+
+this requires Bluez 5.37 or higher to be installed as well.
 
 To run this as non-root run the following
 ```
-sudo setcap cap_net_raw+eip $(eval readlink -f `which python`)
+sudo setcap cap_net_raw+eip $(eval readlink -f `which python3`)
 ```
 
 to run this in an automated way every 30 min add to the crontab the script:
@@ -32,7 +32,7 @@ $ crontab -e
 ```
 add the line:
 ```
-*/30 * * * * /usr/bin/python /home/ubuntu/miflower.py >/dev/null 2>&1
+*/30 * * * * /usr/bin/python3 /home/ubuntu/miflower.py >/dev/null 2>&1
 ```
 (replace the last part with your file name & path)
 

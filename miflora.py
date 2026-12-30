@@ -6,6 +6,9 @@
 # Xiaomi flower protocol & code from https://wiki.hackerspace.pl/projects:xiaomi-flora by emeryth (emeryth at hackerspace.pl)
 # NB, change in the last line your mqtt server & authentication details if needed
 # Author Marcel Verpaalen
+# Runs on Python 2.7 and Python 3
+
+from __future__ import print_function
 
 import sys
 from struct import unpack
@@ -21,37 +24,37 @@ baseTopic = "/miflower/"
 msgs=[]
 
 for address, name in list(devices.items()):
-    try:	
-	if (name == "Flower mate" or name == "Flower care"):
-		topic= baseTopic + address.replace(':', '') + '/'
-		requester = GATTRequester(address, True)
-		#Read battery and firmware version attribute
-		data=requester.read_by_handle(0x0038)[0]
-		battery, firmware = unpack('<B6s',data)
-		firmware = firmware.replace('\'', '')
-		msgs.append({'topic': topic + 'battery', 'payload':battery})
-		msgs.append({'topic': topic + 'firmware', 'payload':firmware})
-		#Enable real-time data reading
-		requester.write_by_handle(0x0033, str(bytearray([0xa0, 0x1f])))
-		#Read plant data
-		data=requester.read_by_handle(0x0035)[0]
-		temperature, sunlight, moisture, fertility = unpack('<hxIBHxxxxxx',data)
-		msgs.append({'topic': topic + 'temperature', 'payload':temperature/10.})
-		msgs.append({'topic': topic + 'sunlight', 'payload':sunlight})
-		msgs.append({'topic': topic + 'moisture', 'payload':moisture})
-		msgs.append({'topic': topic + 'fertility', 'payload':fertility})
-		if (verbose):
-			print("name: {}, address: {}".format(name, address))
-			print "Battery level:",battery,"%"
-			print "Firmware version:",firmware
-			print "Light intensity:",sunlight,"lux"
-			print "Temperature:",temperature/10.," C"
-			print "Soil moisture:",moisture,"%"
-			print "Soil fertility:",fertility,"uS/cm"
+    try:
+        if (name == "Flower mate" or name == "Flower care"):
+            topic= baseTopic + address.replace(':', '') + '/'
+            requester = GATTRequester(address, True)
+            #Read battery and firmware version attribute
+            data=requester.read_by_handle(0x0038)[0]
+            battery, firmware = unpack('<Bx5s',data)
+            firmware = firmware.decode('ascii')
+            msgs.append({'topic': topic + 'battery', 'payload':battery})
+            msgs.append({'topic': topic + 'firmware', 'payload':firmware})
+            #Enable real-time data reading
+            requester.write_by_handle(0x0033, bytes(bytearray([0xa0, 0x1f])))
+            #Read plant data
+            data=requester.read_by_handle(0x0035)[0]
+            temperature, sunlight, moisture, fertility = unpack('<hxIBHxxxxxx',data)
+            msgs.append({'topic': topic + 'temperature', 'payload':temperature/10.})
+            msgs.append({'topic': topic + 'sunlight', 'payload':sunlight})
+            msgs.append({'topic': topic + 'moisture', 'payload':moisture})
+            msgs.append({'topic': topic + 'fertility', 'payload':fertility})
+            if (verbose):
+                print("name: {}, address: {}".format(name, address))
+                print("Battery level:",battery,"%")
+                print("Firmware version:",firmware)
+                print("Light intensity:",sunlight,"lux")
+                print("Temperature:",temperature/10.," C")
+                print("Soil moisture:",moisture,"%")
+                print("Soil fertility:",fertility,"uS/cm")
     except:
-        print "Error during reading:", sys.exc_info()[0]
+        print("Error during reading:", sys.exc_info()[0])
 
 if (len(msgs) > 0):
-	#publish.multiple(msgs, hostname="localhost", port=1883, client_id="miflower", keepalive=60,will=None, auth=None, tls=None)
-	for msg in msgs:
-		publish.single(msg['topic'], payload=msg['payload'], hostname="localhost", port=1883, keepalive=60,will=None, auth=None, tls=None)
+    #publish.multiple(msgs, hostname="localhost", port=1883, client_id="miflower", keepalive=60,will=None, auth=None, tls=None)
+    for msg in msgs:
+        publish.single(msg['topic'], payload=msg['payload'], hostname="localhost", port=1883, keepalive=60,will=None, auth=None, tls=None)
